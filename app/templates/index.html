@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChoreTurn</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">ISE4133 SEMESTER PROJECT</div>
+      <h1>ChoreTurn</h1>
+      <p>Know whose turn it is. No group-chat guessing.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="setup-card" class="card">
+      <h2>Create your household</h2>
+      <p class="muted">Start with at least two roommates and two chores.</p>
+
+      <form id="setup-form">
+        <label>
+          Household name
+          <input id="household-name" required placeholder="My Apartment">
+        </label>
+
+        <label>
+          Roommates <span class="hint">(one per line)</span>
+          <textarea id="members" required rows="4" placeholder="Asad&#10;Aziz&#10;John"></textarea>
+        </label>
+
+        <label>
+          Chores <span class="hint">(one per line)</span>
+          <textarea id="chores" required rows="4" placeholder="Kitchen&#10;Bathroom&#10;Trash"></textarea>
+        </label>
+
+        <button type="submit">Create Household</button>
+      </form>
+
+      <div id="setup-error" class="error hidden"></div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="dashboard-head">
+        <div>
+          <div class="eyebrow">CURRENT HOUSEHOLD</div>
+          <h2 id="household-title">My Apartment</h2>
+          <p id="week-label" class="muted"></p>
+        </div>
+        <button id="rotate-button" class="secondary">Rotate Week</button>
+      </div>
+
+      <div id="reminder" class="reminder hidden"></div>
+      <div id="assignment-grid" class="grid"></div>
+
+      <section class="card api-note">
+        <h3>Verification panel</h3>
+        <p>This panel makes the core behavior easy to inspect during the midterm demo.</p>
+        <div class="checks">
+          <span id="member-check">Members: —</span>
+          <span id="chore-check">Chores: —</span>
+          <span id="week-check">Week: —</span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
