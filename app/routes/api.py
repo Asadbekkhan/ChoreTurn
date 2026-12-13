@@ -4,6 +4,8 @@ from ..services.rotation import calculate_assignments
 
 api = Blueprint("api", __name__)
 
+MAX_NAME_LENGTH = 60
+
 def _get_household(household_id):
     db = get_db()
     return db.execute(
@@ -75,6 +77,9 @@ def create_household():
 
     if len(clean_members) < 2 or len(clean_chores) < 2:
         return jsonify({"error": "At least two non-empty members and chores are required."}), 400
+
+    if any(len(x) > MAX_NAME_LENGTH for x in [name, *clean_members, *clean_chores]):
+        return jsonify({"error": f"Names must be {MAX_NAME_LENGTH} characters or fewer."}), 400
 
     if len(set(x.lower() for x in clean_members)) != len(clean_members):
         return jsonify({"error": "Member names must be unique."}), 400

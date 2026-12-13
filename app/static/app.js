@@ -42,6 +42,7 @@ setupForm.addEventListener("submit", async (event) => {
     });
 
     householdId = state.id;
+    saveHouseholdId(householdId);
     setupCard.classList.add("hidden");
     dashboard.classList.remove("hidden");
     render();
@@ -130,3 +131,32 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
 }
+
+// Keep the dashboard after a page refresh: remember the household ID in this browser
+// and reload its state from the API on startup.
+const STORAGE_KEY = "choreturn.householdId";
+
+function saveHouseholdId(id) {
+  try { localStorage.setItem(STORAGE_KEY, String(id)); } catch (e) { /* storage unavailable */ }
+}
+
+function loadHouseholdId() {
+  try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+}
+
+async function restoreHousehold() {
+  const savedId = loadHouseholdId();
+  if (!savedId) return;
+  try {
+    state = await api(`/api/households/${savedId}`);
+    householdId = state.id;
+    setupCard.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    render();
+  } catch (error) {
+    // Household no longer exists (e.g. database was reset): show the setup form.
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  }
+}
+
+restoreHousehold();

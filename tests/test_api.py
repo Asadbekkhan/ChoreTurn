@@ -87,3 +87,26 @@ def test_household_payloads_are_scoped_to_requested_household(client):
     assert {m["name"] for m in second_response["members"]} == {"Taylor", "Morgan"}
     assert "Taylor" not in {m["name"] for m in first_response["members"]}
 
+
+
+def test_overlong_names_rejected(client):
+    data = payload()
+    data["members"] = ["A" * 61, "Aziz"]
+    response = client.post("/api/households", json=data)
+    assert response.status_code == 400
+    assert "60 characters" in response.get_json()["error"]
+
+
+def test_name_at_length_limit_accepted(client):
+    data = payload()
+    data["name"] = "H" * 60
+    response = client.post("/api/households", json=data)
+    assert response.status_code == 201
+
+
+def test_household_can_be_reloaded_after_rotation(client):
+    hid = client.post("/api/households", json=payload()).get_json()["id"]
+    client.post(f"/api/households/{hid}/rotate")
+    reloaded = client.get(f"/api/households/{hid}").get_json()
+    assert reloaded["current_week"] == 1
+    assert len(reloaded["assignments"]) == 3
